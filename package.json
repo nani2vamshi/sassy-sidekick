@@ -1,0 +1,12 @@
+{
+  "name": "sassy-sidekick-v2",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sassy Sidekick Chrome extension with validated structured output and a Haiku vs Sonnet benchmark.",
+  "scripts": {
+    "bench": "node scripts/run-benchmark.mjs",
+    "test": "node scripts/self-test.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

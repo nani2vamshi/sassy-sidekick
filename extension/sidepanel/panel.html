@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sassy Sidekick</title>
+  <link rel="stylesheet" href="panel.css" />
+</head>
+<body data-spice="1" data-mode="idle">
+  <!-- ============ HEADER / MASCOT ============ -->
+  <header class="hero">
+    <div class="topbar">
+      <div class="brand">Sassy <span>Sidekick</span></div>
+      <div class="top-actions">
+        <button id="btnDev" class="dev-switch" type="button" role="switch" aria-checked="false" title="Developer mode: show the live JSON stream, models and stats"><span class="knob"></span>DEV</button>
+        <button id="btnVoice" class="icon-btn" title="Read replies aloud" aria-pressed="false">🔇</button>
+        <button id="btnSound" class="icon-btn" title="Sound effects" aria-pressed="true">🔔</button>
+        <button id="btnLab" class="icon-btn dev-only" title="Model Lab: benchmark Haiku vs Sonnet">🧪</button>
+        <button id="btnSettings" class="icon-btn" title="Settings">⚙</button>
+      </div>
+    </div>
+
+    <div class="mascot-wrap">
+      <div id="hat" class="hat">😏</div>
+      <svg id="mascot" class="mascot" viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <radialGradient id="bodyGrad" cx="35%" cy="30%" r="75%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity=".9" />
+            <stop offset="18%" class="stop-accent" />
+            <stop offset="100%" stop-color="#2a1a3a" />
+          </radialGradient>
+        </defs>
+        <g class="flames">
+          <path d="M60 52 Q55 25 72 10 Q70 32 85 40 Z" />
+          <path d="M95 40 Q92 8 112 -2 Q106 24 122 34 Z" />
+          <path d="M128 48 Q132 22 150 14 Q140 36 146 52 Z" />
+        </g>
+        <g class="body">
+          <ellipse cx="100" cy="190" rx="55" ry="7" class="shadow" />
+          <circle cx="100" cy="105" r="78" fill="url(#bodyGrad)" class="blob" />
+          <ellipse cx="55" cy="130" rx="13" ry="8" class="cheek" />
+          <ellipse cx="145" cy="130" rx="13" ry="8" class="cheek" />
+          <g class="eyes">
+            <g class="eye eye-l"><ellipse cx="72" cy="95" rx="17" ry="20" fill="#fff" /><circle class="pupil" cx="75" cy="98" r="8.5" /></g>
+            <g class="eye eye-r"><ellipse cx="128" cy="95" rx="17" ry="20" fill="#fff" /><circle class="pupil" cx="131" cy="98" r="8.5" /></g>
+          </g>
+          <path class="brow brow-l" d="M52 66 L90 72" />
+          <path class="brow brow-r" d="M110 72 L148 66" />
+          <path id="mouth" class="mouth" d="M75 135 Q100 155 125 135" />
+        </g>
+      </svg>
+      <div id="bubble" class="bubble">Pick a mode. I already have opinions.</div>
+    </div>
+
+    <!-- Modes -->
+    <nav class="modes">
+      <button class="mode-btn" data-mode="debate"><span class="mi">⚔️</span>Debate</button>
+      <button class="mode-btn" data-mode="remix"><span class="mi">🔮</span>Decode</button>
+      <button class="mode-btn" data-mode="roast"><span class="mi">🎤</span>Roast</button>
+    </nav>
+    <div id="modelToggle" class="model-toggle dev-only" role="group" aria-label="Model">
+      <button data-model="claude-haiku-5-5">⚡ Haiku 5.5</button>
+      <button data-model="claude-sonnet-5-5">🧠 Sonnet 5.5</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Developer mode: the model's raw JSON, live as it streams in -->
+    <div id="devStream" class="dev-stream dev-only" data-state="idle">
+      <div class="dev-head"><b>📡 Live stream</b><span id="devMeta">idle</span></div>
+      <pre id="devRaw">Run Debate, Decode or Roast to watch the JSON stream in.</pre>
+    </div>
+    <!-- Structured-output stats for the latest reply -->
+    <div id="stats" class="stats dev-only hidden">
+      <div id="statsLine" class="stats-line"></div>
+      <button id="btnStatsJson" class="ghost small" type="button">{ } JSON</button>
+      <pre id="statsJson" class="stats-json hidden"></pre>
+    </div>
+    <!-- ============ IDLE ============ -->
+    <section id="view-idle" class="view active">
+      <div class="card intro">
+        <p><b>⚔️ Debate</b> argues against whatever you're reading. Three rounds, then a judge.</p>
+        <p><b>🔮 Decode</b> rewrites the paragraph you highlight (or the whole page) right on the page, using a world you pick, like Harry Potter or Marvel.</p>
+        <p><b>🎤 Roast</b> makes fun of the page you are on. Three quick jokes.</p>
+        <p class="muted">Tip: select text on any page, right-click, and pick <i>Decode this</i> or <i>Argue with this</i>.</p>
+      </div>
+    </section>
+
+    <!-- ============ ROAST ============ -->
+    <section id="view-roast" class="view">
+      <div class="row">
+        <button id="btnRoast" class="primary">🎤 Roast this page</button>
+      </div>
+      <div id="roastOut" class="card output hidden">
+        <div id="roastLines" class="lines"></div>
+        <div class="out-actions">
+          <span class="muted small">Click a line to pick it</span>
+          <button class="ghost small share-btn" data-target="roastLines" data-mode="Roast">🖼 Share card</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ REMIX ============ -->
+    <section id="view-remix" class="view">
+      <div class="hint">Highlight a paragraph (or nothing, for the whole page), pick a world, then hit the button. I rewrite it right on the page.</div>
+      <div id="personas" class="personas"></div>
+      <input id="customTheme" class="theme-input" type="text" maxlength="80" placeholder="Or type any world (e.g. Minecraft, F1, Marvel)" />
+      <div class="row">
+        <button id="btnRemix" class="primary">🔮 Make it make sense</button>
+      </div>
+      <div id="remixToggle" class="segmented hidden">
+        <button data-show="original">Original</button>
+        <button data-show="remixed" class="on">Decoded</button>
+      </div>
+      <div id="remixStatus" class="status hidden"></div>
+      <div id="remixSel" class="card output hidden">
+        <div class="label">Translation</div>
+        <div id="remixSelText" class="lines"></div>
+        <div class="out-actions">
+          <button id="btnCopySel" class="ghost small">📋 Copy</button>
+          <button class="ghost small share-btn" data-target="remixSelText" data-mode="Remix">🖼 Share card</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DEBATE ============ -->
+    <section id="view-debate" class="view">
+      <div class="row">
+        <button id="btnDebate" class="primary">⚔️ Argue with this page</button>
+      </div>
+      <div id="debateTopic" class="topic hidden"></div>
+      <div id="meterWrap" class="meter-wrap hidden">
+        <div class="meter-labels"><span>🙋 You</span><span id="roundLabel">Round 0 / 3</span><span>Sidekick 😈</span></div>
+        <div class="meter"><div id="meterFill" class="meter-fill"></div><div id="meterNeedle" class="meter-needle"></div></div>
+      </div>
+      <div id="chat" class="chat"></div>
+      <form id="debateForm" class="composer hidden">
+        <textarea id="debateInput" rows="2" placeholder="Make your case…"></textarea>
+        <button class="primary" type="submit">Send</button>
+      </form>
+      <div class="row">
+        <button id="btnJudge" class="primary hidden">⚖️ Call the judge</button>
+      </div>
+      <div id="debateEnd" class="row hidden">
+        <button id="btnSummarize" class="ghost">📝 Summarize</button>
+        <button id="btnDownload" class="ghost">⬇ Download</button>
+      </div>
+      <div id="summaryCard" class="card hidden"></div>
+      <div id="judgeCard" class="card judge hidden"></div>
+    </section>
+  </main>
+
+  <!-- ============ OVERLAYS ============ -->
+  <div id="actCard" class="act-card hidden"><div class="act-inner"><small id="actNum">Act 1</small><h2 id="actTitle">The Roast</h2></div></div>
+
+  <div id="onboarding" class="overlay hidden">
+    <div class="sheet">
+      <div class="big-emoji">😏</div>
+      <h2>Hey. I'm your Sassy Sidekick.</h2>
+      <p>I roast your tabs, remix your pages and argue with your articles. I just need an Anthropic API key to start talking.</p>
+      <label for="keyInput">Anthropic API key</label>
+      <input id="keyInput" type="password" placeholder="sk-ant-..." autocomplete="off" spellcheck="false" />
+      <p class="muted small">Kept only until you close Chrome. It is never saved to disk. Get one at console.anthropic.com.</p>
+      <button id="btnSaveKey" class="primary wide">Wake me up</button>
+      <div id="keyError" class="error hidden"></div>
+    </div>
+  </div>
+
+  <div id="settings" class="overlay hidden">
+    <div class="sheet">
+      <h2>⚙ Settings</h2>
+      <p class="muted small">Your API key is kept only until you close Chrome. Log out to forget it right now.</p>
+      <button id="btnLogout" class="primary wide">Log out (forget key)</button>
+      <p class="muted small dev-only">Model: <code id="modelName"></code></p>
+      <label class="check dev-only"><input id="retryDemo" type="checkbox" /> Retry demo: break my first JSON reply on purpose, to show validation and the retry</label>
+      <button id="btnCloseSettings" class="ghost wide">Close</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <div id="confetti" class="confetti"></div>
+
+  <script type="module" src="panel.js"></script>
+</body>
+</html>

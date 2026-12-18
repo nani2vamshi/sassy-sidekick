@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sassy Sidekick · Model Lab</title>
+  <link rel="stylesheet" href="bench.css" />
+</head>
+<body>
+  <header>
+    <h1>🧪 Model Lab <span>Claude Haiku 5.5 vs Claude Sonnet 5.5</span></h1>
+    <p class="sub">Runs Sassy Sidekick's 12-task baseline on both models. Every reply streams, is validated against its JSON Schema, and gets one retry with the error message if it fails.</p>
+  </header>
+
+  <section class="panel controls">
+    <div id="keyRow" class="key-row hidden">
+      <label for="keyInput">Anthropic API key</label>
+      <input id="keyInput" type="password" placeholder="sk-ant-..." autocomplete="off" spellcheck="false" />
+      <span class="muted">Kept for this browser session only.</span>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" class="model" value="claude-haiku-5-5" checked /> ⚡ Haiku 5.5</label>
+      <label><input type="checkbox" class="model" value="claude-sonnet-5-5" checked /> 🧠 Sonnet 5.5</label>
+      <label>Runs per task
+        <select id="runs"><option>1</option><option selected>3</option><option>5</option></select>
+      </label>
+      <button id="btnRun" class="primary">▶ Run benchmark</button>
+      <button id="btnStop" class="ghost hidden">■ Stop</button>
+      <span id="estimate" class="muted"></span>
+    </div>
+    <div class="progress"><div id="bar"></div></div>
+    <div id="status" class="muted">Ready.</div>
+  </section>
+
+  <section class="panel">
+    <h2>Results</h2>
+    <div id="cards" class="cards"></div>
+    <div id="summary" class="table-wrap"><p class="muted">Run the benchmark to fill this in.</p></div>
+    <div class="row actions">
+      <button id="btnCopy" class="ghost" disabled>📋 Copy table (Markdown)</button>
+      <button id="btnMd" class="ghost" disabled>⬇ RESULTS.md</button>
+      <button id="btnJson" class="ghost" disabled>⬇ results.json</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Call log</h2>
+    <div class="table-wrap">
+      <table id="log">
+        <thead><tr><th>#</th><th>Model</th><th>Task</th><th>Run</th><th>Result</th><th>Latency</th><th>First token</th><th>Tokens in/out</th><th>Cost</th><th>JSON</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Task set</h2>
+    <ol id="taskList" class="tasks"></ol>
+  </section>
+
+  <script type="module" src="bench.js"></script>
+</body>
+</html>
