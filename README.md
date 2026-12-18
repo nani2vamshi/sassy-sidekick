@@ -131,4 +131,4 @@ RESULTS.md                 results table
 
 ## Demo video
 
-YouTube: _add your link here_
+[Watch the demo on YouTube](https://youtu.be/j6skc1D5jYg)
